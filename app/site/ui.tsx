@@ -34,8 +34,8 @@ export function Ghost({to, href, children}: {to?: string; href?: string; childre
  * The official App Store and Google Play badges: the native apps come first, the web app second.
  * Google Play shows once PLAY_STORE is set; Persian pages use the English badges (there are no Persian ones).
  */
-/** Width ÷ height of Google's official Play badges (public/img/google-play-*.png, trimmed to the badge itself). */
-const playRatio = {nl: 646 / 250, en: 568 / 170};
+/** Width ÷ height of Google's official Play badges (src/site/img/play-badge-*.png, trimmed to the badge itself). */
+const playRatio = {nl: 646 / 190, en: 568 / 170};
 
 export function StoreBadges({lang, web, small, center, className = ''}: {lang: Lang; web?: string; small?: boolean; center?: boolean; className?: string}) {
   const badge = lang === 'fa' ? 'en' : 'nl';
@@ -48,7 +48,7 @@ export function StoreBadges({lang, web, small, center, className = ''}: {lang: L
         </a>
         {PLAY_STORE && (
           <a href={PLAY_STORE} target="_blank" rel="noopener" className="rounded-[10px] transition hover:opacity-85">
-            <img src={`/img/google-play-${badge}.png`} alt={tx(lang, 'دانلود نِدفا از Google Play', 'Download Nedfa in Google Play')} width={Math.round(height * playRatio[badge])} height={height} style={{height}} className="w-auto" />
+            <img src={`/img/play-badge-${badge}.png`} alt={tx(lang, 'دانلود نِدفا از Google Play', 'Download Nedfa in Google Play')} width={Math.round(height * playRatio[badge])} height={height} style={{height}} className="w-auto" />
           </a>
         )}
       </div>
