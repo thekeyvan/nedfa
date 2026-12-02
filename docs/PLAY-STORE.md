@@ -1,6 +1,6 @@
 # Google Play listing
 
-Play Console app "Nedfa: Nederlands leren" (app id 4973451939455375481, package `nl.nedfa`) in the K&S Apps developer account; see [android/README.md](../android/README.md) for builds. Live since December 2026: https://play.google.com/store/apps/details?id=nl.nedfa
+Play Console app "Nedfa: Nederlands leren" (app id 4973451939455375481, package `nl.nedfa`) in the K&S Apps developer account; see [android/README.md](../android/README.md) for builds. Production 1 (1.0) published 2026-11-20: https://play.google.com/store/apps/details?id=nl.nedfa. On 2026-12-02 internal release 6 (1.0.5) was promoted to production and the three listings below were entered; both were sent for review together.
 
 Unlike the App Store, Google Play searches the title, the short description **and** the full description, and it has a real Persian (`fa`) listing language. So there are three listings: Dutch (default, `nl-NL`), Persian (`fa`, shown to phones set to Persian) and English (`en-US`, shown to everyone else, for example Afghans or Iranians with English phones). Each repeats the main search terms a few times in natural sentences (Google penalises keyword lists).
 
