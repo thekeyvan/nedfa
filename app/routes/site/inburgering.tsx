@@ -4,8 +4,8 @@ import {SITE, appLink, langOf, tx, type Lang} from '../../site/lang';
 import {faqSchema, seo} from '../../site/seo';
 import {Crumbs, Faq, H2, Nl, Picture, Section, StoreBadges, ThemeCard, nlh} from '../../site/ui';
 
-const official = '<a class="text-primary underline" href="https://www.inburgeren.nl" rel="noopener" lang="nl">inburgeren.nl</a>';
-const duo = '<a class="text-primary underline" href="https://duo.nl" rel="noopener" lang="nl">duo.nl</a>';
+const official = '<a class="text-primary underline" href="https://www.inburgeren.nl" target="_blank" rel="noopener" lang="nl">inburgeren.nl</a>';
+const duo = '<a class="text-primary underline" href="https://duo.nl" target="_blank" rel="noopener" lang="nl">duo.nl</a>';
 const questions = (lang: Lang): [string, string][] =>
   lang === 'fa'
     ? [

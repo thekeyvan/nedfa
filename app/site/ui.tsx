@@ -34,18 +34,21 @@ export function Ghost({to, href, children}: {to?: string; href?: string; childre
  * The official App Store and Google Play badges: the native apps come first, the web app second.
  * Google Play shows once PLAY_STORE is set; Persian pages use the English badges (there are no Persian ones).
  */
+/** Width ÷ height of Google's official Play badges (public/img/google-play-*.png, trimmed to the badge itself). */
+const playRatio = {nl: 646 / 250, en: 568 / 170};
+
 export function StoreBadges({lang, web, small, center, className = ''}: {lang: Lang; web?: string; small?: boolean; center?: boolean; className?: string}) {
   const badge = lang === 'fa' ? 'en' : 'nl';
   const height = small ? 40 : 54;
   return (
     <div className={className}>
       <div className={`flex flex-wrap items-center gap-3${center ? ' justify-center' : ''}`}>
-        <a href={APP_STORE} className="rounded-[10px] transition hover:opacity-85">
+        <a href={APP_STORE} target="_blank" rel="noopener" className="rounded-[10px] transition hover:opacity-85">
           <img src={`/img/app-store-${badge}.svg`} alt={tx(lang, 'دانلود نِدفا از App Store', 'Download Nedfa in de App Store')} width={Math.round(height * 2.99)} height={height} style={{height}} className="w-auto" />
         </a>
         {PLAY_STORE && (
-          <a href={PLAY_STORE} className="rounded-[10px] transition hover:opacity-85">
-            <img src={`/img/google-play-${badge}.png`} alt={tx(lang, 'دانلود نِدفا از Google Play', 'Download Nedfa in Google Play')} width={Math.round(height * 1.04 * 2.96)} height={Math.round(height * 1.04)} style={{height: Math.round(height * 1.04)}} className="w-auto" />
+          <a href={PLAY_STORE} target="_blank" rel="noopener" className="rounded-[10px] transition hover:opacity-85">
+            <img src={`/img/google-play-${badge}.png`} alt={tx(lang, 'دانلود نِدفا از Google Play', 'Download Nedfa in Google Play')} width={Math.round(height * playRatio[badge])} height={height} style={{height}} className="w-auto" />
           </a>
         )}
       </div>
