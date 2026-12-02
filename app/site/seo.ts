@@ -1,5 +1,5 @@
 import type {MetaDescriptor} from 'react-router';
-import {APP_NAME, APP_STORE_ID, SITE, at, type Lang} from './lang';
+import {APP_NAME, APP_STORE_ID, PLAY_PACKAGE, SITE, at, type Lang} from './lang';
 
 interface Seo {
   lang: Lang;
@@ -42,12 +42,16 @@ export function seo({lang, path, title, description, image = '/img/og.jpg', json
     {name: 'twitter:description', content: description},
     {name: 'twitter:image', content: SITE + image},
     {name: 'apple-itunes-app', content: `app-id=${APP_STORE_ID}`},
-    // The iPhone app for link previews (App Links, read by Facebook, WhatsApp and others) and X.
+    // The iPhone and Android apps for link previews (App Links, read by Facebook, WhatsApp and others) and X.
     {property: 'al:ios:app_store_id', content: APP_STORE_ID},
     {property: 'al:ios:app_name', content: APP_NAME},
+    {property: 'al:android:package', content: PLAY_PACKAGE},
+    {property: 'al:android:app_name', content: APP_NAME},
     {property: 'al:web:url', content: url},
     {name: 'twitter:app:id:iphone', content: APP_STORE_ID},
     {name: 'twitter:app:name:iphone', content: APP_NAME},
+    {name: 'twitter:app:id:googleplay', content: PLAY_PACKAGE},
+    {name: 'twitter:app:name:googleplay', content: APP_NAME},
     {tagName: 'link', rel: 'alternate', type: 'text/plain', title: 'llms.txt', href: '/llms.txt'},
     ...[...jsonLd, ...crumbs].map((data) => ({'script:ld+json': data})),
   ];

@@ -1,6 +1,6 @@
 import type {Route} from './+types/home';
 import {card, patterns, themes, totals} from '../../site/content.server';
-import {APP_STORE, BRAND_FA, SITE, appLink, at, langOf, num, organization, patternPath, tx, type Lang} from '../../site/lang';
+import {APP_STORE, BRAND_FA, PLAY_STORE, SITE, appLink, at, langOf, num, organization, patternPath, tx, type Lang} from '../../site/lang';
 import {faqSchema, seo} from '../../site/seo';
 import {Fa, Faq, Ghost, StoreBadges, H2, Nl, Picture, Section, ThemeCard, nlh} from '../../site/ui';
 import {Link} from 'react-router';
@@ -18,8 +18,8 @@ const questions = (lang: Lang): [string, string][] =>
         ['نِدفا برای چه سطحی مناسب است؟', 'از صفر تا B1. اگر تازه شروع کرده‌اید، با بخش «شروع از صفر» (سلام و آشنایی، اعداد، رنگ‌ها، غذا و روزمره) شروع کنید. یک آزمون تعیین سطح کوتاه هم دارد که نقطهٔ شروع مناسب را برایتان پیدا می‌کند و تمرین‌ها را با سطح شما تنظیم می‌کند.'],
         ['آیا برای آزمون اینبورخرینگ (هم‌پذیری) کمک می‌کند؟', 'نِدفا موضوعات زندگی روزمره را تمرین می‌کند که در آزمون‌های شنیدن، خواندن، نوشتن و صحبت کردن می‌آیند: پزشک، شهرداری، کار، خانه و خرید. <a class="text-primary underline" href="/fa/inburgering/">راهنمای آزمون اینبورخرینگ</a> را هم ببینید.'],
         ['ترجمه‌ها به فارسی است؟', `بله. همهٔ ${num(lang, totals.words)} لغت، جمله‌ها و نکته‌های گرامری ترجمه و توضیح فارسی دارند و هر جملهٔ هلندی را می‌توانید با صدای هلندی بشنوید.`],
-        ['روی آیفون و کامپیوتر کار می‌کند؟', `بله. <a class="text-primary underline" href="${APP_STORE}">اپ آیفون نِدفا</a> رایگان در App Store است، اپ اندروید به‌زودی می‌آید و نسخهٔ وب روی هر مرورگری کار می‌کند. با ورود از طریق اپل یا گوگل، پیشرفت شما بین گوشی و کامپیوتر همگام می‌شود. اپل و گوگل با یک ایمیل به یک حساب می‌رسند و در تنظیمات می‌توانید هر دو را به حساب خود وصل کنید.`],
-        ['چطور نظر یا مشکلی را گزارش کنم؟', 'در اپ آیفون، گوشی را تکان دهید یا به «تنظیمات ← Feedback geven» بروید؛ در وب‌سایت هم همین گزینه در تنظیمات است. هر مشکل، ایده یا تعریفی به بهتر شدن نِدفا کمک می‌کند.'],
+        ['روی آیفون، اندروید و کامپیوتر کار می‌کند؟', `بله. <a class="text-primary underline" href="${APP_STORE}">اپ آیفون نِدفا</a> رایگان در App Store است، <a class="text-primary underline" href="${PLAY_STORE}">اپ اندروید</a> رایگان در Google Play است و نسخهٔ وب روی هر مرورگری کار می‌کند. با ورود از طریق اپل یا گوگل، پیشرفت شما بین گوشی و کامپیوتر همگام می‌شود. اپل و گوگل با یک ایمیل به یک حساب می‌رسند و در تنظیمات می‌توانید هر دو را به حساب خود وصل کنید.`],
+        ['چطور نظر یا مشکلی را گزارش کنم؟', 'در اپ آیفون یا اندروید به «تنظیمات ← Feedback geven» بروید (در آیفون کافی است گوشی را تکان دهید)؛ در وب‌سایت هم همین گزینه در تنظیمات است. هر مشکل، ایده یا تعریفی به بهتر شدن نِدفا کمک می‌کند.'],
         ['یادگیری زبان هلندی برای فارسی‌زبان‌ها سخت است؟', `هلندی الفبای لاتین و ترتیب کلمات متفاوتی دارد، اما با تمرین روزانهٔ کوتاه به‌خوبی یاد گرفته می‌شود. نکته‌های مهم مثل ${nlh('de')} و ${nlh('het')}، جای فعل در جمله و افعال جداشدنی را در <a class="text-primary underline" href="/fa/grammatica/">بخش گرامر</a> به فارسی توضیح داده‌ایم.`],
       ]
     : [
@@ -27,8 +27,8 @@ const questions = (lang: Lang): [string, string][] =>
         ['Voor wie is Nedfa?', 'Voor Perzisch sprekenden (Iraniërs en Afghanen die Farsi of Dari spreken), van beginner tot B1: naast een taalcursus of voor het inburgeringsexamen. Een korte niveautest kiest waar je begint en past de oefeningen aan je niveau aan.'],
         ['Helpt Nedfa bij het inburgeringsexamen?', 'Nedfa oefent de onderwerpen van het dagelijks leven die in de examens luisteren, lezen, schrijven en spreken terugkomen: de huisarts, de gemeente, werk, wonen en boodschappen. Lees ook de <a class="text-primary underline" href="/inburgering/">uitleg over inburgering</a>.'],
         ['Zijn alle vertalingen in het Farsi (Perzisch)?', `Ja. Alle ${totals.words} woorden, de zinnen en de grammatica hebben een Perzische vertaling of uitleg, en elke Nederlandse zin hoor je met Nederlandse audio.`],
-        ['Werkt het op de iPhone en de computer?', `Ja. <a class="text-primary underline" href="${APP_STORE}">De iPhone-app</a> staat gratis in de App Store, de Android-app komt binnenkort en de website werkt in elke browser. Log in met Apple of Google, dan gaat je voortgang mee tussen telefoon en computer. Apple en Google met hetzelfde e-mailadres komen in hetzelfde account, en bij Instellingen koppel je ze ook zelf.`],
-        ['Hoe geef ik feedback?', 'Schud je iPhone in de app, of kies Instellingen → Feedback geven (ook op de website). Een probleem, een idee of een compliment: alles helpt om Nedfa beter te maken.'],
+        ['Werkt het op de iPhone, Android en de computer?', `Ja. <a class="text-primary underline" href="${APP_STORE}">De iPhone-app</a> staat gratis in de App Store, <a class="text-primary underline" href="${PLAY_STORE}">de Android-app</a> gratis in Google Play en de website werkt in elke browser. Log in met Apple of Google, dan gaat je voortgang mee tussen telefoon en computer. Apple en Google met hetzelfde e-mailadres komen in hetzelfde account, en bij Instellingen koppel je ze ook zelf.`],
+        ['Hoe geef ik feedback?', 'Kies Instellingen → Feedback geven in de app (iPhone en Android) of op de website, of schud je iPhone. Een probleem, een idee of een compliment: alles helpt om Nedfa beter te maken.'],
         ['Kan ik als Nederlander iemand helpen met Nedfa?', 'Zeker. Gebruik de <a class="text-primary underline" href="/woorden/">woordenlijsten per thema</a> en de <a class="text-primary underline" href="/grammatica/">grammatica</a> samen met een taalmaatje: de Nederlandse tekst staat er steeds naast de Perzische.'],
       ];
 
@@ -40,11 +40,11 @@ export function meta({loaderData}: Route.MetaArgs) {
     lang,
     path: '/',
     title: L('آموزش زبان هلندی به فارسی | اپ رایگان نِدفا (از صفر تا B1)', 'Nederlands leren in het Farsi (Perzisch) | gratis app Nedfa'),
-    description: L(`یادگیری زبان هلندی برای فارسی‌زبانان (ایرانی و افغان): ${num(lang, t.words)} لغت با تلفظ و ترجمهٔ فارسی، جملات کاربردی، گرامر هلندی به زبان ساده، بازی و آمادگی آزمون اینبورخرینگ. اپ رایگان آیفون (اندروید به‌زودی) و نسخهٔ وب.`, `Nederlands leren met uitleg in het Farsi (Perzisch): ${t.words} woorden met audio en vertaling, handige zinnen, grammatica, spellen en oefening voor inburgering. Gratis app voor iPhone (Android binnenkort) en op het web.`),
+    description: L(`یادگیری زبان هلندی برای فارسی‌زبانان (ایرانی و افغان): ${num(lang, t.words)} لغت با تلفظ و ترجمهٔ فارسی، جملات کاربردی، گرامر هلندی به زبان ساده، بازی و آمادگی آزمون اینبورخرینگ. اپ رایگان آیفون و اندروید و نسخهٔ وب.`, `Nederlands leren met uitleg in het Farsi (Perzisch): ${t.words} woorden met audio en vertaling, handige zinnen, grammatica, spellen en oefening voor inburgering. Gratis app voor iPhone en Android, en op het web.`),
     jsonLd: [
       {'@context': 'https://schema.org', '@type': 'WebSite', '@id': `${SITE}/#website`, url: SITE, name: 'Nedfa', alternateName: [BRAND_FA, 'نِدفا: آموزش زبان هلندی'], inLanguage: ['fa', 'nl'], publisher: {'@id': `${SITE}/#org`}},
       {'@context': 'https://schema.org', ...organization},
-      {'@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Nedfa: Nederlands leren', alternateName: BRAND_FA, applicationCategory: 'EducationalApplication', operatingSystem: 'iOS, Web', url: SITE, image: `${SITE}/img/logo.png`, inLanguage: ['fa', 'nl'], offers: {'@type': 'Offer', price: 0, priceCurrency: 'EUR'}, publisher: {'@id': `${SITE}/#org`}},
+      {'@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Nedfa: Nederlands leren', alternateName: BRAND_FA, applicationCategory: 'EducationalApplication', operatingSystem: 'iOS, Android, Web', url: SITE, image: `${SITE}/img/logo.png`, inLanguage: ['fa', 'nl'], offers: {'@type': 'Offer', price: 0, priceCurrency: 'EUR'}, publisher: {'@id': `${SITE}/#org`}},
       {'@context': 'https://schema.org', '@type': 'Course', name: L('آموزش زبان هلندی برای فارسی‌زبانان (از صفر تا B1)', 'Nederlands voor Farsi- en Perzisch sprekenden (A0–B1)'), description: L('دورهٔ رایگان و خودآموز زبان هلندی با توضیح فارسی: لغات روزمره با تلفظ، جملات کاربردی، گرامر و مکالمه.', 'Gratis zelfstudiecursus Nederlands met uitleg in het Farsi (Perzisch): woorden met audio, handige zinnen, grammatica en gesprekken.'), inLanguage: lang, teaches: L('زبان هلندی (Nederlands)', 'Nederlands'), educationalLevel: 'A0–B1', isAccessibleForFree: true, provider: {'@id': `${SITE}/#org`}, offers: {'@type': 'Offer', price: 0, priceCurrency: 'EUR', category: 'Free'}, hasCourseInstance: {'@type': 'CourseInstance', courseMode: 'online', courseWorkload: 'PT10M'}},
       faqSchema(faq),
     ],

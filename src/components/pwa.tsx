@@ -166,6 +166,9 @@ function WebAppCard() {
         <CardDescription>Zet Nedfa op je telefoon of computer. De app opent zonder internet; je voortgang wordt later opgeslagen.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
+        <p className="text-sm text-muted-foreground">
+          Het fijnst op je telefoon: <a className="font-semibold text-primary underline-offset-4 hover:underline" href="https://apps.apple.com/app/id6835511181">iPhone-app</a> of <a className="font-semibold text-primary underline-offset-4 hover:underline" href="https://play.google.com/store/apps/details?id=nl.nedfa">Android-app</a>, met dezelfde voortgang als hier.
+        </p>
         {app.standalone || app.installed ? (
           <p className="flex items-center gap-2 text-sm font-medium text-success-foreground"><Smartphone className="size-4" />Je gebruikt de app.</p>
         ) : app.canInstall ? (
