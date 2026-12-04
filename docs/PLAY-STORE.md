@@ -8,6 +8,8 @@ Differences from the iPhone app that the texts must respect: Android signs in wi
 
 Store settings: category **Education**, tags *Language learning*, *Education*; contact email hallo@nedfa.nl, website https://nedfa.nl, privacy policy https://nedfa.nl/privacy. Free, no ads, no in-app purchases.
 
+Target audience (Google Play Families): age groups **9–12, 13–15, 16–17 and 18+**. With this, the **Data safety** form and the **content rating** questionnaire must be reviewed again before sending an update. In the app, under 16 there is no sign-in and no typed feedback, and under 13 no news or outside links (see [android/README.md](../android/README.md)).
+
 ## Dutch (nl-NL, default)
 
 - **App name** (max 30): `Nedfa: Nederlands leren Farsi`
@@ -39,6 +41,8 @@ OVERAL VERDER
 Log in met Google en ga verder op je telefoon, je iPhone of op nedfa.nl: één account, dezelfde voortgang. Zonder account kan ook; je voortgang blijft dan op je telefoon. Je kunt je account en al je gegevens altijd verwijderen in de app.
 
 Gratis, zonder advertenties en zonder aankopen.
+
+Nedfa is voor volwassenen en voor kinderen vanaf ongeveer 9 jaar.
 ```
 
 ## Persian (fa)
@@ -73,6 +77,8 @@ de یا het، ساختن جمله، فعل‌ها، کامل کردن جمله،
 با گوگل وارد شوید و پیشرفت شما روی اندروید، آیفون و سایت nedfa.nl یکی است. بدون حساب هم می‌توانید شروع کنید؛ پیشرفت روی گوشی می‌ماند. حساب و همهٔ داده‌ها را هر وقت بخواهید داخل اپ حذف می‌کنید.
 
 رایگان، بدون تبلیغ و بدون خرید درون‌برنامه‌ای.
+نِدفا برای بزرگسالان و کودکان از حدود ۹ سال است.
+
 Nedfa: Nederlands leren in het Farsi (Perzisch) · Learn Dutch in Persian
 ```
 
@@ -107,9 +113,17 @@ ONE ACCOUNT EVERYWHERE
 Sign in with Google and continue on Android, iPhone or nedfa.nl with the same progress. You can also start without an account. You can delete your account and all its data in the app at any time.
 
 Free, no ads, no in-app purchases.
+
+Nedfa is for adults and for children from about 9.
 ```
 
 ## Release notes (“What’s new”, max 500 per language)
+
+1.0.6 (versionCode 7):
+
+- nl-NL: `De app vraagt nu één keer je geboortedatum en past zich aan je leeftijd aan. Je geboortedatum blijft op je telefoon.`
+- fa: `اپ حالا یک بار تاریخ تولدت را می‌پرسد و با سنت هماهنگ می‌شود. تاریخ تولد فقط روی گوشی‌ات می‌ماند.`
+- en-US: `The app now asks your birth date once and adjusts to your age. Your birth date stays on your phone.`
 
 1.0.5 (versionCode 6), the first update after 1.0:
 
