@@ -13,7 +13,7 @@ export default function Privacy() {
       <article className="flex flex-col gap-3 leading-relaxed [&_h2]:mt-6 [&_h2]:text-xl [&_h2]:font-bold [&_p]:text-muted-foreground">
     <p className="text-xs font-semibold tracking-wider !text-primary uppercase">Je gegevens</p>
     <h1 className="text-4xl font-extrabold tracking-tight">Privacy, in het kort.</h1>
-    <p>Laatst aangepast: 2 december 2026 (Android-app toegevoegd). Dit geldt voor de website en de iPhone- en Android-app Nedfa.</p>
+    <p>Laatst aangepast: 4 december 2026 (kinderen en ouders toegevoegd). Dit geldt voor de website en de iPhone- en Android-app Nedfa.</p>
     <h2>Zonder account</h2>
     <p>Je oefeningen, bewaarde bronnen, weekplan, dagdoel en spelrecords blijven op je apparaat (in de browser of in de app). We gebruiken lokale opslag om dit te onthouden, net als je gekozen weergave (licht of donker). Je wist dit met <strong>Ik → Instellingen → Wis mijn voortgang</strong>.</p>
     <p>Installeer je de app, dan bewaart je browser de website en de audio die je hebt beluisterd of gedownload, zodat de app ook zonder internet werkt. Dat staat alleen op je eigen apparaat.</p>
@@ -30,6 +30,11 @@ export default function Privacy() {
     <p>De Nederlandse audio staat op deze website. We sturen geen woorden of zinnen naar een spraakdienst. We nemen je stem niet op. Je gekozen stem en snelheid blijven in deze browser.</p>
     <h2>Andere diensten</h2>
     <p>Railway levert de website, de content-API en de database met je account en voortgang; Apple en Google verzorgen het inloggen. Log je met Apple én Google in met hetzelfde e-mailadres, of koppel je ze bij Instellingen, dan horen ze bij één account. Kies je een dagelijkse herinnering in de app, dan plant je telefoon die zelf in; daar is geen server bij nodig. De lettertypen en illustraties staan op deze website zelf. Deze diensten ontvangen technische gegevens, zoals je IP-adres, bij het leveren van hun dienst. Links naar andere leersites openen websites met hun eigen privacyregels.</p>
+    <h2>Kinderen en ouders</h2>
+    <p>Nedfa is bedoeld voor volwassenen en voor kinderen vanaf ongeveer 9 jaar.</p>
+    <p><strong>Android-app (vanaf versie 1.0.6).</strong> De app vraagt één keer je geboortedatum. Die blijft op de telefoon en wordt niet naar ons gestuurd. Je voortgang wissen verandert dit antwoord niet. Ben je jonger dan 16, dan kun je niet inloggen of een account koppelen en geen eigen tekst als feedback sturen; was je al ingelogd, dan log je op die telefoon uit en blijft je voortgang daar staan. Ben je jonger dan 13, dan zie je ook geen nieuws, geen lijst met andere leersites en geen links daarheen of naar onze website, behalve deze privacypagina. De anonieme statistieken hierboven gelden voor alle leeftijden en kun je uitzetten.</p>
+    <p><strong>iPhone-app en website.</strong> Deze vragen niet naar je leeftijd en hebben deze beperkingen niet. Ben je jonger dan 16, gebruik een account of feedback dan alleen met toestemming van een ouder.</p>
+    <p>Ouders kunnen vragen stellen, of gegevens en een account van hun kind laten inzien of verwijderen, via <a href="mailto:hallo@nedfa.nl">hallo@nedfa.nl</a>.</p>
     <h2>Inzien of verwijderen</h2>
     <p>Je voortgang zie je onder ‘Ik’; het tandwiel rechtsboven opent Instellingen. Met <strong>Ik → Instellingen → Account verwijderen</strong> verwijder je je account en alles wat erbij is opgeslagen, online én op je apparaat. Dat gebeurt meteen en kan niet ongedaan worden gemaakt. Voor vragen of een kopie van je gegevens mail je naar <a href="mailto:hallo@nedfa.nl">hallo@nedfa.nl</a>. Zet je wachtwoord nooit in je bericht. Je kunt de koppeling ook intrekken via je Apple- of Google-account.</p>
     <p className="mt-4"><a className="font-semibold !text-primary underline-offset-4 hover:underline" href="/leren">Terug naar leren →</a></p>
