@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
     <exclude domain="sharedpref" path="nedfa.session.xml" />
+    <exclude domain="sharedpref" path="nedfa.age.xml" />
     <exclude domain="file" path="audio" />
     <exclude domain="file" path="content" />
 </full-backup-content>

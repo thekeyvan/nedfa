@@ -76,6 +76,7 @@ import nl.nedfa.Nav
 import nl.nedfa.Screen
 import nl.nedfa.Session
 import nl.nedfa.TrackScreen
+import nl.nedfa.data.Age
 import nl.nedfa.data.Card
 import nl.nedfa.data.Content
 import nl.nedfa.data.Learner
@@ -115,8 +116,8 @@ fun IkScreen() {
                 T("Niveau ${stats.level.number} · ${stats.level.name}", size = 15.sp, weight = FontWeight.SemiBold, color = C.secondary)
                 ThickProgress(stats.level.progress, C.butter, 12.dp)
                 T(stats.level.next?.let { "${stats.level.toNext} XP tot ${it.name}" } ?: "Het hoogste niveau. Knap!", size = 12.sp, weight = FontWeight.Bold, color = C.goldInk)
-                if (user == null) T("Inloggen om je voortgang te bewaren", Modifier.clickable { Nav.signIn = true }, size = 12.sp, weight = FontWeight.Bold, color = C.brand)
-                else T(Cloud.status.text, size = 12.sp, color = C.secondary)
+                if (user != null) T(Cloud.status.text, size = 12.sp, color = C.secondary)
+                else if (Age.rules.account) T("Inloggen om je voortgang te bewaren", Modifier.clickable { Nav.signIn = true }, size = 12.sp, weight = FontWeight.Bold, color = C.brand)
             }
         }
         Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -247,7 +248,7 @@ fun SettingsScreen() {
         }
         val reminderFooter = when {
             reminderDenied -> "Zet meldingen aan voor Nedfa in de instellingen van je telefoon."
-            Preferences.reminderHour != null && Preferences.newsReminder -> "Nog steeds één melding per dag, met het nieuws erbij."
+            Age.rules.outsideLinks && Preferences.reminderHour != null && Preferences.newsReminder -> "Nog steeds één melding per dag, met het nieuws erbij."
             else -> null
         }
         Group("Herinnering", reminderFooter) {
@@ -255,8 +256,10 @@ fun SettingsScreen() {
             Preferences.reminderHour?.let { hour ->
                 Divider()
                 PickerRow("Hoe laat?", hour, listOf(7, 8, 9, 12, 17, 18, 19, 20, 21).map { it to "$it:00" }) { setReminder(it) }
-                Divider()
-                SwitchRow("Ook het nieuws noemen", checked = Preferences.newsReminder) { Preferences.changeNewsReminder(it) }
+                if (Age.rules.outsideLinks) {
+                    Divider()
+                    SwitchRow("Ook het nieuws noemen", checked = Preferences.newsReminder) { Preferences.changeNewsReminder(it) }
+                }
             }
         }
         Group("Niveau") {
@@ -282,24 +285,29 @@ fun SettingsScreen() {
                 ProviderRow("apple", user)
                 Divider()
                 LinkRow("Uitloggen", color = C.brand) { confirmSignOut = true }
-            } else {
+                Divider()
+            } else if (Age.rules.account) {
                 LinkRow("Inloggen met Google", color = C.brand) { Nav.signIn = true }
+                Divider()
             }
-            Divider()
             LinkRow(if (user == null) "Wis mijn voortgang" else "Account verwijderen", color = C.danger) { confirmDelete = true }
         }
         Group("Meer") {
             LinkRow("Feedback geven", "Een probleem, idee of compliment") { feedback = true }
-            Divider()
-            Row(Modifier.fillMaxWidth().clickable { Nav.push(Screen.Resources) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                PictureRow("themes/bronnen", "Websites & boeken", size = 36.dp, modifier = Modifier.weight(1f)); Icon(Icons.Filled.ChevronRight, null, tint = C.tertiary)
+            if (Age.rules.outsideLinks) {
+                Divider()
+                Row(Modifier.fillMaxWidth().clickable { Nav.push(Screen.Resources) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    PictureRow("themes/bronnen", "Websites & boeken", size = 36.dp, modifier = Modifier.weight(1f)); Icon(Icons.Filled.ChevronRight, null, tint = C.tertiary)
+                }
             }
             Divider()
             SwitchRow("Anonieme statistieken", "Welke schermen gebruikt worden, zonder naam", statsOn) { statsOn = it; Analytics.enabled = it }
             Divider()
             LinkRow("Privacy", color = C.brand) { open("https://nedfa.nl/privacy") }
-            Divider()
-            LinkRow("nedfa.nl", color = C.brand) { open("https://nedfa.nl") }
+            if (Age.rules.outsideLinks) {
+                Divider()
+                LinkRow("nedfa.nl", color = C.brand) { open("https://nedfa.nl") }
+            }
         }
         T("Nedfa ${nl.nedfa.BuildConfig.VERSION_NAME} (${nl.nedfa.BuildConfig.VERSION_CODE})", Modifier.fillMaxWidth(), size = 12.sp, color = C.tertiary, align = TextAlign.Center)
     }
@@ -310,7 +318,9 @@ fun SettingsScreen() {
         else "Je account en alles wat erbij hoort worden definitief verwijderd, online en op deze telefoon. Dit kun je niet ongedaan maken.",
         if (user == null) "Wis alles" else "Verwijder account", { Cloud.deleteAccount(); Reminder.schedule(context, null) }, { confirmDelete = false }, destructive = true,
     )
-    if (feedback) FeedbackSheet { feedback = false }
+    if (feedback) {
+        if (Age.rules.feedback) FeedbackSheet { feedback = false } else ParentMailSheet { feedback = false }
+    }
 }
 
 /** Google or Apple on the account: linked, or (for Google) a button to add it. Apple can only be added on an iPhone or the website. */
@@ -434,11 +444,15 @@ fun WelcomeScreen() {
         T("Elke dag een beetje Nederlands.", style = game(32, FontWeight.Black), align = TextAlign.Center)
         T("Thema’s met audio, spellen en slim herhalen. Een paar minuten per dag is genoeg.", color = C.secondary, align = TextAlign.Center)
         Spacer(Modifier.height(12.dp))
-        Box(Modifier.fillMaxWidth().background(C.surface, RoundedCornerShape(18.dp)).padding(16.dp)) { SignInReasons() }
-        if (Cloud.status == Cloud.Status.STARTING) T("Even kijken of je al bent ingelogd…", color = C.secondary)
-        else GoogleButton { Cloud.signInWithGoogle(context) }
-        T("Eerst proberen zonder account", Modifier.clickable { Preferences.changeWelcomeDone(true) }.padding(8.dp), weight = FontWeight.SemiBold, color = C.brand)
-        T("Je kunt later altijd nog inloggen. Je voortgang gaat dan mee.", size = 13.sp, color = C.secondary, align = TextAlign.Center)
+        if (Age.rules.account) {
+            Box(Modifier.fillMaxWidth().background(C.surface, RoundedCornerShape(18.dp)).padding(16.dp)) { SignInReasons() }
+            if (Cloud.status == Cloud.Status.STARTING) T("Even kijken of je al bent ingelogd…", color = C.secondary)
+            else GoogleButton { Cloud.signInWithGoogle(context) }
+            T("Eerst proberen zonder account", Modifier.clickable { Preferences.changeWelcomeDone(true) }.padding(8.dp), weight = FontWeight.SemiBold, color = C.brand)
+            T("Je kunt later altijd nog inloggen. Je voortgang gaat dan mee.", size = 13.sp, color = C.secondary, align = TextAlign.Center)
+        } else {
+            GameButton("Beginnen", { Preferences.changeWelcomeDone(true) })
+        }
     }
 }
 
@@ -502,6 +516,21 @@ private fun FeedbackSheet(dismiss: () -> Unit) {
                     if (ok) { delay(1200); dismiss() }
                 }
             }, enabled = message.isNotBlank() && state != "sending")
+        }
+    }
+}
+
+/** Instead of the feedback form for the young: nothing to type, a parent can mail. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ParentMailSheet(dismiss: () -> Unit) {
+    ModalBottomSheet(dismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = C.ground) {
+        Column(Modifier.padding(20.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            T("Feedback geven", style = game(22))
+            T("Wil je ons iets vertellen? Een ouder kan mailen naar hallo@nedfa.nl.")
+            Persian("می‌خواهی چیزی به ما بگویی؟ پدر یا مادرت می‌تواند به این نشانی ایمیل بزند:", color = C.text)
+            T("hallo@nedfa.nl", Modifier.fillMaxWidth(), weight = FontWeight.Bold, align = TextAlign.Center)
+            GameButton("Klaar", dismiss)
         }
     }
 }

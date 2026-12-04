@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import nl.nedfa.data.Age
 import nl.nedfa.data.Card
 import nl.nedfa.data.Content
 import nl.nedfa.data.Irregular
@@ -63,6 +64,7 @@ import nl.nedfa.service.Analytics
 import nl.nedfa.service.Audio
 import nl.nedfa.service.Cloud
 import nl.nedfa.service.ContentUpdater
+import nl.nedfa.ui.AgeScreen
 import nl.nedfa.ui.C
 import nl.nedfa.ui.GameFlow
 import nl.nedfa.ui.GameId
@@ -90,6 +92,7 @@ class NedfaApp : Application() {
         Content.load(this)
         Preferences.init(this)
         Learner.init(this)
+        Age.init(this)
         Analytics.init(this)
         Audio.init(this)
         Cloud.init(this)
@@ -167,7 +170,8 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        Cloud.start()
+        // Without an answer to the age question this waits until it is given.
+        if (Age.known) Cloud.start()
         lifecycleScope.launch { ContentUpdater.check(applicationContext) }
         intent?.data?.let { Cloud.handle(it) }
         setContent { Root() }
@@ -202,7 +206,11 @@ fun Root() {
     var splash by rememberSaveable { mutableStateOf(true) }
     MaterialTheme(colorScheme = scheme) {
         Box(Modifier.fillMaxSize().background(C.ground)) {
-            if (Preferences.welcomeDone || Cloud.user != null) Tabs() else WelcomeScreen()
+            when {
+                !Age.known -> AgeScreen { Age.answer(it); Cloud.start() }
+                Preferences.welcomeDone || Cloud.user != null -> Tabs()
+                else -> WelcomeScreen()
+            }
 
             val round = Session.round
             AnimatedVisibility(round != null, enter = slideInVertically { it }, exit = slideOutVertically { it }) {
@@ -214,7 +222,7 @@ fun Root() {
             }
             // The animated splash plays once per launch, over the app that is already loading underneath.
             if (splash) SplashView { splash = false }
-            if (Nav.signIn) SignInSheet { Nav.signIn = false }
+            if (Nav.signIn && Age.rules.account) SignInSheet { Nav.signIn = false }
             if (Nav.levelTest) LevelTestSheet { Nav.levelTest = false }
             Cloud.message?.let { message ->
                 AlertDialog(
@@ -248,8 +256,8 @@ fun Tabs() {
                 Screen.IrregularOverview -> IrregularOverviewScreen()
                 is Screen.IrregularSet -> IrregularSetScreen(top.id)
                 Screen.Settings -> SettingsScreen()
-                Screen.Resources -> ResourcesScreen()
-                is Screen.ResourceDetail -> ResourceDetailScreen(top.id)
+                Screen.Resources -> if (Age.rules.outsideLinks) ResourcesScreen()
+                is Screen.ResourceDetail -> if (Age.rules.outsideLinks) ResourceDetailScreen(top.id)
             }
         }
         NavigationBar(containerColor = C.surface, tonalElevation = androidx.compose.ui.unit.Dp(0f)) {

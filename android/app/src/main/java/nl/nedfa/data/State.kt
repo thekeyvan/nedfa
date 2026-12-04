@@ -86,6 +86,13 @@ object Learner {
 
     fun clearGuest() { file("guest").delete() }
 
+    /** Brings the progress of the account that was last used on this phone into the guest's. Call while a guest. */
+    fun adoptAccount() {
+        val latest = folder.listFiles { f -> f.name.endsWith(".json") && f.name != "guest.json" }?.maxByOrNull { it.lastModified() } ?: return
+        val saved = runCatching { json.decodeFromString<Saved>(latest.readText()) }.getOrNull() ?: return
+        merge(saved.reviews, saved.events)
+    }
+
     /** Removes everything on this device. */
     fun forgetDevice() {
         folder.listFiles()?.forEach { it.delete() }

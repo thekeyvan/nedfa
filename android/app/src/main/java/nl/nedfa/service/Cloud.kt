@@ -25,6 +25,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import nl.nedfa.data.Age
 import nl.nedfa.data.Learner
 import nl.nedfa.data.Preferences
 import nl.nedfa.data.Review
@@ -74,6 +75,7 @@ object Cloud {
     }
 
     fun start() = scope.launch {
+        if (!Age.rules.account) { signOutForAge(); return@launch }
         if (token == null) { status = Status.GUEST; return@launch }
         try {
             val me = json.decodeFromString<MeResponse>(request("me"))
@@ -83,6 +85,18 @@ object Cloud {
         } catch (e: Exception) {
             status = Status.RETRY
         }
+    }
+
+    /** Too young for an account: signs out on this phone only, and the progress stays here as a guest's. */
+    private fun signOutForAge() {
+        if (token != null) {
+            Learner.adoptAccount()
+            forgetToken()
+            // Signed in from the welcome screen: go on to the app, not back to the welcome.
+            Preferences.changeWelcomeDone(true)
+        }
+        user = null
+        status = Status.GUEST
     }
 
     @Serializable private data class MeResponse(val user: User? = null)
@@ -107,6 +121,7 @@ object Cloud {
 
     /** Opens Google sign-in in a Custom Tab; the answer comes back through [handle]. `link` adds Google to this account. */
     fun signInWithGoogle(context: Context, link: Boolean = false) = scope.launch {
+        if (!Age.rules.account) return@launch
         Analytics.event(if (link) "koppelen" else "inloggen", mapOf("provider" to "google"))
         val uri = Uri.parse("$BASE/auth/google").buildUpon().appendQueryParameter("mode", "app").appendQueryParameter("app", SCHEME)
         if (link) {
@@ -120,7 +135,7 @@ object Cloud {
 
     /** nl.nedfa://auth?code=… (signed in), ?linked=google or ?error=… */
     fun handle(uri: Uri) = scope.launch {
-        if (uri.scheme != SCHEME) return@launch
+        if (uri.scheme != SCHEME || !Age.rules.account) return@launch
         val code = uri.getQueryParameter("code")
         when {
             code != null -> try {

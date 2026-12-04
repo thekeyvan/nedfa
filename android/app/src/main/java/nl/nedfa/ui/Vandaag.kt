@@ -39,6 +39,7 @@ import java.util.Locale
 import nl.nedfa.Nav
 import nl.nedfa.Session
 import nl.nedfa.TrackScreen
+import nl.nedfa.data.Age
 import nl.nedfa.data.Content
 import nl.nedfa.data.LearningPath
 import nl.nedfa.data.Learner
@@ -75,7 +76,7 @@ fun VandaagScreen() {
         NextStepCard(current, stats.today, Preferences.goal, Modifier.padding(horizontal = 20.dp))
         RepeatRows(stats)
 
-        if (Cloud.user == null && Cloud.status != Cloud.Status.STARTING) {
+        if (Age.rules.account && Cloud.user == null && Cloud.status != Cloud.Status.STARTING) {
             Row(
                 Modifier.padding(horizontal = 20.dp).fillMaxWidth().card(22.dp, 12.dp).clickable { Nav.signIn = true },
                 verticalAlignment = Alignment.CenterVertically,
@@ -101,7 +102,7 @@ fun VandaagScreen() {
             }
         }
         Missions(stats, current)
-        NewsCard(level)
+        if (Age.rules.outsideLinks) NewsCard(level)
     }
 }
 

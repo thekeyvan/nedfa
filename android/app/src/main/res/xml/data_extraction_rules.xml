@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Progress and settings may be backed up; the session token and cached audio stay on this phone. -->
+<!-- Progress and settings may be backed up; the session token and cached audio stay on this phone.
+     The birth date never goes to a cloud backup; it only moves along to a new phone. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="nedfa.session.xml" />
+        <exclude domain="sharedpref" path="nedfa.age.xml" />
         <exclude domain="file" path="audio" />
         <exclude domain="file" path="content" />
     </cloud-backup>

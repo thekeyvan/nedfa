@@ -37,6 +37,7 @@ import kotlinx.serialization.json.put
 import nl.nedfa.BuildConfig
 import nl.nedfa.MainActivity
 import nl.nedfa.R
+import nl.nedfa.data.Age
 import nl.nedfa.data.Content
 import nl.nedfa.data.NewsShow
 import nl.nedfa.data.NewsState
@@ -161,7 +162,7 @@ object Analytics {
     }
 
     private fun send(extra: Map<String, kotlinx.serialization.json.JsonElement>) {
-        if (BuildConfig.DEBUG || !enabled) return
+        if (BuildConfig.DEBUG || !enabled || !Age.known) return
         val metrics = Resources.getSystem().displayMetrics
         val payload = buildMap<String, kotlinx.serialization.json.JsonElement> {
             put("website", JsonPrimitive(WEBSITE)); put("hostname", JsonPrimitive("nedfa.nl")); put("referrer", JsonPrimitive(""))
@@ -229,7 +230,7 @@ object Reminder {
         // With "Ook het nieuws noemen" on, the same notification mentions the news, unless it's already watched today.
         val store = context.getSharedPreferences("nedfa", Context.MODE_PRIVATE)
         val watched = store.getString("newsDay", "") == NewsShow.today() && store.getString("newsState", "") == NewsState.DONE.name
-        val news = store.getBoolean("newsReminder", false) && !watched
+        val news = Age.rules.outsideLinks && store.getBoolean("newsReminder", false) && !watched
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("Even oefenen?")

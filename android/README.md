@@ -8,6 +8,10 @@ The native Android app: Kotlin + Jetpack Compose, a port of the SwiftUI app in `
   into the app's assets at build time (`nedfaAssets` task). New content is also downloaded from `https://nedfa.nl/api/v1`.
 - Audio is not bundled: clips stream from `https://nedfa.nl/assets/audio/<voice>/<key>.mp3` and are kept on the phone.
   This keeps the bundle under 10 MB.
+- Ages (Google Play Families, target 9+): the birth date is asked once before anything else and kept only on the phone
+  (`data/Age.kt`). Under 16: no sign-in and no typed feedback. Under 13: also no news, learning sites or nedfa.nl link
+  (only Privacy). A new link or sign-in prompt must check `Age.rules`.
+- Unit tests: `cd android && ./gradlew testDebugUnitTest`.
 - Sign-in: Google only (Custom Tab → nedfa.nl → `nl.nedfa://auth?code=…`), the same accounts as the website and iPhone.
   People who use Apple on their iPhone link Google there first.
 
