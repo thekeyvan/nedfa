@@ -9,6 +9,8 @@ import {NextStepCard} from '@/components/path/path-ui';
 import {practiceScene} from '@/lib/illustrations';
 import {SignInNudge} from '@/components/app/sign-in';
 import {Page} from '@/components/page';
+import {HolidayBanner} from '@/components/holiday/art';
+import {isHolidayFeatured} from '@/core/holiday.js';
 import {useGame} from '@/hooks/use-progress';
 import {usePractice} from '@/hooks/use-practice';
 import {usePreferences} from '@/hooks/use-preferences';
@@ -52,6 +54,7 @@ export function OefenenScreen() {
           <Badge variant="xp" className="h-8 px-3 text-sm" aria-label={`${game.xp} XP`}><Star />{game.xp}</Badge>
         </div>
       </header>
+      {isHolidayFeatured() && <HolidayBanner className="mb-4" />}
       <div className="grid gap-x-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
           <NextStepCard themeId={current} today={today} goal={goal} />
