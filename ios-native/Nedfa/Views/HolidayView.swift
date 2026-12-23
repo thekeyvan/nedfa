@@ -59,6 +59,8 @@ struct HolidayView: View {
                     Picker("Onderdeel", selection: $part) {
                         ForEach(Part.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                     }.pickerStyle(.segmented)
+                    .padding(6)
+                    .background(Color.surface, in: RoundedRectangle(cornerRadius: 16))
                     switch part {
                     case .story:
                         HolidayStory(speech: speech, review: { part = .newYear })
@@ -73,6 +75,7 @@ struct HolidayView: View {
                 .padding(20)
                 .padding(.bottom, 20)
             }
+            .id(part)
             .gameBackground()
             .navigationTitle("Feestdagen")
             .navigationBarTitleDisplayMode(.inline)
@@ -162,7 +165,8 @@ private struct HolidayStory: View {
                 Text("Gelukkig nieuwjaar!").font(.game(28, .black))
                 Persian(text: "آفرین! هر سه موقعیت رو به هلندی پشت سر گذاشتی.", font: .body, color: .primary)
                 Button(action: review) { Label("Bekijk de woorden", systemImage: "book.fill") }.buttonStyle(GameButtonStyle())
-                Button("Speel opnieuw", action: restart).buttonStyle(.bordered).frame(maxWidth: .infinity)
+                Button("Speel opnieuw", action: restart)
+                    .buttonStyle(GameButtonStyle(color: .surface, edge: .edge, foreground: .brand))
             } else {
                 HStack {
                     Eyebrow("Scène \(chapter + 1) van 3")
@@ -176,7 +180,7 @@ private struct HolidayStory: View {
                     Persian(text: current.subtitle)
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    Eyebrow("Mila", color: .sky)
+                    HolidaySpeaker(name: "Mila", pose: .wave, color: .brand)
                     HolidayLine(phrase: dialogue.question, speech: speech)
                 }.card(padding: 14)
                 Eyebrow("Wat zeg jij?")
@@ -185,7 +189,7 @@ private struct HolidayStory: View {
                 }
                 if let selected {
                     VStack(alignment: .leading, spacing: 8) {
-                        Eyebrow("Mila · reactie", color: .success)
+                        HolidaySpeaker(name: "Mila · reactie", pose: .cheer, color: .success)
                         HolidayLine(phrase: dialogue.choices[selected].reply, speech: speech)
                     }.card(padding: 14)
                     Button(action: next) {
@@ -208,9 +212,9 @@ private struct HolidayStory: View {
         } label: {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: selected == index ? "checkmark.circle.fill" : "bubble.left.fill")
-                    .foregroundStyle(selected == index ? Color.success : Color.sky)
+                    .foregroundStyle(selected == index ? Color.success : Color.brand)
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(choice.line.nl).font(.body.weight(.semibold)).foregroundStyle(.primary)
+                    Text(choice.line.nl).font(.game(17, .bold)).foregroundStyle(.primary)
                         .multilineTextAlignment(.leading)
                     Persian(text: choice.line.fa)
                 }
@@ -237,5 +241,20 @@ private struct HolidayStory: View {
         turn = 0
         selected = nil
         complete = false
+    }
+}
+
+private struct HolidaySpeaker: View {
+    let name: String
+    let pose: MascotPose
+    let color: Color
+
+    var body: some View {
+        HStack(spacing: 8) {
+            MascotActor(pose: pose, size: 44, shadow: false)
+                .background(Color.butterSoft, in: RoundedRectangle(cornerRadius: 13))
+            Eyebrow(name, color: color)
+            Spacer()
+        }
     }
 }

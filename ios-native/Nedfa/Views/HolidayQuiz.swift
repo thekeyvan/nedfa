@@ -26,7 +26,11 @@ struct HolidayQuiz: View {
                 let question = questions[index]
                 Eyebrow("Vraag \(index + 1) van \(questions.count)")
                 ThickProgress(value: Double(index) / Double(questions.count))
-                Text(question.prompt).font(.game(21, .heavy))
+                HStack(alignment: .center, spacing: 10) {
+                    MascotActor(pose: selected == nil ? .think : selected == question.correct ? .cheer : .oops, size: 64)
+                    Text(question.prompt).font(.game(21, .heavy))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Persian(text: question.fa)
                 ForEach(question.choices.indices, id: \.self) { i in
                     Button {
@@ -36,7 +40,7 @@ struct HolidayQuiz: View {
                         speech.play(question.choices[i])
                     } label: {
                         HStack(alignment: .center) {
-                            Text(question.choices[i]).font(.body.weight(.medium))
+                            Text(question.choices[i]).font(.game(17, .bold))
                                 .multilineTextAlignment(.leading)
                             Spacer()
                             if selected != nil && (i == question.correct || i == selected) {
@@ -62,6 +66,8 @@ struct HolidayQuiz: View {
                     } label: { Label("Verder", systemImage: "arrow.right") }.buttonStyle(GameButtonStyle())
                 }
             } else {
+                MascotActor(pose: .cheer, moment: .doubleHop, size: 110, stars: true)
+                    .frame(maxWidth: .infinity)
                 Text("\(score)/\(questions.count) goed!").font(.game(26, .black))
                 Persian(text: "آفرین! دوباره تمرین کن تا همهٔ عبارت‌ها یادت بمونه.")
                 Button("Opnieuw") { speech.stop(); index = 0; score = 0; selected = nil }
