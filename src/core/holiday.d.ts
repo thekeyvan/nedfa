@@ -1,0 +1,11 @@
+export type HolidayPhrase = {nl: string; fa: string};
+export type HolidayChoice = {line: HolidayPhrase; reply: HolidayPhrase};
+export type HolidayTurn = {question: HolidayPhrase; choices: HolidayChoice[]};
+export type HolidayChapter = {id: 'invitation' | 'table' | 'midnight'; title: string; subtitle: string; turns: HolidayTurn[]};
+export type HolidayQuestion = {prompt: string; fa: string; choices: string[]; correct: number};
+export const holidayHref: string;
+export function isHolidayFeatured(date?: Date): boolean;
+export const christmas: HolidayPhrase[];
+export const newYear: HolidayPhrase[];
+export const chapters: HolidayChapter[];
+export const quiz: HolidayQuestion[];

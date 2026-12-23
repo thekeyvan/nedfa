@@ -4,11 +4,13 @@ import {APP_STORE, BRAND_FA, PLAY_STORE, SITE, appLink, at, langOf, num, organiz
 import {faqSchema, seo} from '../../site/seo';
 import {Fa, Faq, Ghost, StoreBadges, H2, Nl, Picture, Section, ThemeCard, nlh} from '../../site/ui';
 import {Link} from 'react-router';
+import {HolidayBanner} from '@/components/holiday/art';
+import {isHolidayFeatured} from '@/core/holiday.js';
 
 export function loader({request}: Route.LoaderArgs) {
   const lang = langOf(new URL(request.url).pathname);
   const featured = ['v2', 'perfectum', 'omdat', 'scheidbaar', 'dat', 'die-dat'].map((slug) => patterns.find((p) => p.slug === slug)).filter((p) => p !== undefined);
-  return {lang, totals, themes: themes.slice(0, 12).map(card), featured: featured.map(({slug, title, level}) => ({slug, title, level})), faq: questions(lang)};
+  return {lang, holidayFeatured: isHolidayFeatured(), totals, themes: themes.slice(0, 12).map(card), featured: featured.map(({slug, title, level}) => ({slug, title, level})), faq: questions(lang)};
 }
 
 const questions = (lang: Lang): [string, string][] =>
@@ -52,7 +54,7 @@ export function meta({loaderData}: Route.MetaArgs) {
 }
 
 export default function Home({loaderData}: Route.ComponentProps) {
-  const {lang, totals: t, themes: cards, featured, faq} = loaderData;
+  const {lang, holidayFeatured, totals: t, themes: cards, featured, faq} = loaderData;
   const L = <T,>(fa: T, nl: T) => tx(lang, fa, nl);
   const features: [string, string, React.ReactNode][] = lang === 'fa'
     ? [
@@ -72,6 +74,7 @@ export default function Home({loaderData}: Route.ComponentProps) {
     : [['/img/mascot-wave.jpg', 'Kies een thema', 'Bijvoorbeeld "Naar de huisarts" of "In de supermarkt", en luister naar de woorden.'], ['/img/themes/week.jpg', 'Elke dag een kort rondje', 'Vijf tot tien kaartjes: kiezen, luisteren, typen. Je ziet meteen wat goed en fout is.'], ['/img/themes/route.jpg', 'Zie je vooruitgang', 'Een dagreeks, XP, sterren per thema en een pad van nul tot B1, situatie voor situatie.']];
   return (
     <>
+      {holidayFeatured && <Section className="pt-4"><HolidayBanner lang={lang} /></Section>}
       <Section>
         <div className="grid items-center gap-8 py-10 md:grid-cols-[1.1fr_1fr] md:py-16">
           <div>

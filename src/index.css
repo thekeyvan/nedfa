@@ -225,3 +225,12 @@ main h1[tabindex="-1"]:focus { outline: none; }
 
 /* "Waarom?" after a right answer: the line empties while the round waits to go on. */
 @keyframes why-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* Seasonal art moves briefly on entry, then rests. Respect the learner's motion preference. */
+@keyframes holiday-snowfall { from { transform: translateY(-18px); } to { transform: translateY(28px); } }
+@keyframes holiday-ignition { 0% { transform: scale(.2); opacity: .1; } 30% { transform: scale(1.16); opacity: 1; } 85%,100% { transform: scale(1); opacity: .6; } }
+.holiday-snow { animation: holiday-snowfall 4s ease-out both; }
+.holiday-firework { animation: holiday-ignition 3s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .holiday-snow, .holiday-firework { animation: none !important; }
+}
