@@ -20,6 +20,10 @@ struct OefenenView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 26) {
                     header(stats)
+                    if HolidayContent.isFeatured() {
+                        HolidayHomeBanner { HolidayPresentation.shared.open() }
+                            .padding(.horizontal, 20)
+                    }
                     NextStepCard(themeId: current, today: stats.today, goal: goal)
                         .padding(.horizontal, 20)
                     repeatRows(stats)

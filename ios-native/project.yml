@@ -62,3 +62,23 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
         ENABLE_PREVIEWS: YES
+  NedfaHolidayUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Nedfa
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: nl.nedfa.holidaytests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Nedfa
+
+schemes:
+  Nedfa:
+    build:
+      targets:
+        Nedfa: all
+    test:
+      targets:
+        - NedfaHolidayUITests

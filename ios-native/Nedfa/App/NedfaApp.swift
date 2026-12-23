@@ -5,6 +5,7 @@ import UserNotifications
 struct NedfaApp: App {
     @State private var preferences = Preferences.shared
     @State private var cloud = Cloud.shared
+    @State private var holiday = HolidayPresentation.shared
     /// The animated splash plays once per launch, over the app that is already loading underneath.
     @State private var splash = true
 
@@ -23,7 +24,15 @@ struct NedfaApp: App {
             .tint(.brand)
             .preferredColorScheme(preferences.appearance == "light" ? .light : preferences.appearance == "dark" ? .dark : nil)
             .shakeForFeedback()
-            .onOpenURL { cloud.handle($0) }
+            .onOpenURL { url in
+                if HolidayContent.isEventURL(url) {
+                    splash = false
+                    holiday.open()
+                } else {
+                    cloud.handle(url)
+                }
+            }
+            .fullScreenCover(isPresented: $holiday.isPresented) { HolidayView() }
             .task { await cloud.start() }
             .task(priority: .background) { await ContentUpdater.check() }
             .alert("Let op", isPresented: Binding(get: { cloud.message != nil }, set: { if !$0 { cloud.message = nil } })) {
