@@ -34,6 +34,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="nl.nedfa" android:host="auth" />
             </intent-filter>
+            <!-- Public holiday event, handled separately from authentication. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="nl.nedfa" android:host="feestdagen" />
+            </intent-filter>
         </activity>
 
         <receiver android:name=".service.ReminderReceiver" android:exported="false">
@@ -44,6 +51,9 @@
     </application>
 
     <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
         <intent>
             <action android:name="android.support.customtabs.action.CustomTabsService" />
         </intent>

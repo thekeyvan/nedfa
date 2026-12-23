@@ -54,6 +54,7 @@ import kotlinx.coroutines.launch
 import nl.nedfa.data.Age
 import nl.nedfa.data.Card
 import nl.nedfa.data.Content
+import nl.nedfa.data.HolidayContent
 import nl.nedfa.data.Irregular
 import nl.nedfa.data.LearningPath
 import nl.nedfa.data.Learner
@@ -64,11 +65,13 @@ import nl.nedfa.service.Analytics
 import nl.nedfa.service.Audio
 import nl.nedfa.service.Cloud
 import nl.nedfa.service.ContentUpdater
+import nl.nedfa.service.HolidaySpeech
 import nl.nedfa.ui.AgeScreen
 import nl.nedfa.ui.C
 import nl.nedfa.ui.GameFlow
 import nl.nedfa.ui.GameId
 import nl.nedfa.ui.Haptics
+import nl.nedfa.ui.HolidayScreen
 import nl.nedfa.ui.IkScreen
 import nl.nedfa.ui.IrregularOverviewScreen
 import nl.nedfa.ui.IrregularSetScreen
@@ -120,6 +123,8 @@ object Nav {
     val stacks = Tab.entries.associateWith { mutableStateListOf<Screen>() }
     var signIn by mutableStateOf(false)
     var levelTest by mutableStateOf(false)
+    var holiday by mutableStateOf(false)
+    fun openHoliday() { Haptics.tap(); signIn = false; levelTest = false; holiday = true }
     fun push(screen: Screen) { stacks.getValue(tab).add(screen) }
     fun open(theme: Theme) = push(Screen.ThemeDetail(theme.id))
 }
@@ -173,18 +178,26 @@ class MainActivity : ComponentActivity() {
         // Without an answer to the age question this waits until it is given.
         if (Age.known) Cloud.start()
         lifecycleScope.launch { ContentUpdater.check(applicationContext) }
-        intent?.data?.let { Cloud.handle(it) }
+        intent?.let(::handleLink)
         setContent { Root() }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.data?.let { Cloud.handle(it) }
+        handleLink(intent)
+    }
+
+    private fun handleLink(intent: Intent) {
+        val uri = intent.data ?: return
+        when {
+            intent.action == Intent.ACTION_VIEW && HolidayContent.isEventUrl(uri.toString()) -> Nav.openHoliday()
+            uri.scheme == "nl.nedfa" && uri.host == "auth" -> Cloud.handle(uri)
+        }
     }
 
     override fun onStop() {
         super.onStop()
-        Audio.stop()
+        if (Nav.holiday) HolidaySpeech.stop() else Audio.stop()
     }
 }
 
@@ -220,6 +233,10 @@ fun Root() {
             AnimatedVisibility(game != null, enter = slideInVertically { it }, exit = slideOutVertically { it }) {
                 game?.let { GameFlow(it) }
             }
+
+            // Keep the mandatory on-device age question intact, even for first-launch event links.
+            // After answering it the event opens directly, without requiring an account or onboarding.
+            if (Age.known && Nav.holiday) HolidayScreen { Nav.holiday = false }
             // The animated splash plays once per launch, over the app that is already loading underneath.
             if (splash) SplashView { splash = false }
             if (Nav.signIn && Age.rules.account) SignInSheet { Nav.signIn = false }

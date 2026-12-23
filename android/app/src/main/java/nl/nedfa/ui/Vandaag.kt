@@ -27,6 +27,9 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -41,6 +44,7 @@ import nl.nedfa.Session
 import nl.nedfa.TrackScreen
 import nl.nedfa.data.Age
 import nl.nedfa.data.Content
+import nl.nedfa.data.HolidayContent
 import nl.nedfa.data.LearningPath
 import nl.nedfa.data.Learner
 import nl.nedfa.data.LevelPlan
@@ -60,6 +64,12 @@ fun VandaagScreen() {
     val level = Preferences.level
     val stats = remember(reviews, events) { Stats(reviews, events) }
     val current = remember(reviews, events, level) { LearningPath.current(reviews, events, level) }
+    val featured by produceState(HolidayContent.isFeatured()) {
+        while (true) {
+            delay(60_000)
+            value = HolidayContent.isFeatured()
+        }
+    }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 30.dp), verticalArrangement = Arrangement.spacedBy(26.dp)) {
         Row(Modifier.padding(horizontal = 20.dp).padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -73,6 +83,7 @@ fun VandaagScreen() {
             Spacer(Modifier.width(8.dp))
             StatChip(Icons.Filled.Star, formatNumber(stats.xp), C.goldInk)
         }
+        if (featured) HolidayHomeBanner(Nav::openHoliday, Modifier.padding(horizontal = 20.dp))
         NextStepCard(current, stats.today, Preferences.goal, Modifier.padding(horizontal = 20.dp))
         RepeatRows(stats)
 
