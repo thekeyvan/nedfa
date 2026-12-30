@@ -13,7 +13,7 @@ export default function Privacy() {
       <article className="flex flex-col gap-3 leading-relaxed [&_h2]:mt-6 [&_h2]:text-xl [&_h2]:font-bold [&_p]:text-muted-foreground">
     <p className="text-xs font-semibold tracking-wider !text-primary uppercase">Je gegevens</p>
     <h1 className="text-4xl font-extrabold tracking-tight">Privacy, in het kort.</h1>
-    <p>Laatst aangepast: 4 december 2026 (kinderen en ouders toegevoegd). Dit geldt voor de website en de iPhone- en Android-app Nedfa.</p>
+    <p>Laatst aangepast: 30 december 2026 (eigen server en reservekopieën). Dit geldt voor de website en de iPhone- en Android-app Nedfa.</p>
     <h2>Zonder account</h2>
     <p>Je oefeningen, bewaarde bronnen, weekplan, dagdoel en spelrecords blijven op je apparaat (in de browser of in de app). We gebruiken lokale opslag om dit te onthouden, net als je gekozen weergave (licht of donker). Je wist dit met <strong>Ik → Instellingen → Wis mijn voortgang</strong>.</p>
     <p>Installeer je de app, dan bewaart je browser de website en de audio die je hebt beluisterd of gedownload, zodat de app ook zonder internet werkt. Dat staat alleen op je eigen apparaat.</p>
