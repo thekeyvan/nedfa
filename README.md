@@ -52,7 +52,7 @@ All learning words, examples, sentences and dialogues have bundled Dutch MP3 cli
 
 Accounts and sync are part of the server (`server/`): Sign in with Apple and Google are checked against the providers' public keys, so no client secret is needed, and progress lives in Postgres. Set `DATABASE_URL` and the server creates its tables at start; without it the site runs with progress on the device only. Apple and Google sign-ins with the same verified email share one account, and a signed-in learner can link the other one under Instellingen. [Full account setup](docs/ACCOUNT-SETUP.md).
 
-`npm run build` then `npm start` runs the production server (`server.mjs`), which sets the security headers; the live site runs it on our own server with a Postgres database (the image in `deploy/Dockerfile`).
+`npm run build` then `npm start` runs the production server (`server.mjs`), which sets the security headers; the live site runs it on our own server with a Postgres database (the image in `deploy/Dockerfile`). How a change goes live: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Progress and privacy
 
