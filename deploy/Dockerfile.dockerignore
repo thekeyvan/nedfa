@@ -1,0 +1,22 @@
+# Used only for deploy/Dockerfile (BuildKit). Everything stays out except what the build and the server read.
+*
+!package.json
+!package-lock.json
+!server.mjs
+!server
+!app
+!src
+!content
+!locales
+!public
+!scripts
+!site.config.js
+!react-router.config.ts
+!vite.config.ts
+!tsconfig.json
+!tsconfig.sw.json
+# Made by the build (scripts/site-images.mjs).
+public/img
+**/.env*
+**/*.p8
+**/.DS_Store
