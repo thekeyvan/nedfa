@@ -103,4 +103,4 @@ Then add it to `content/index.js` and run `npm run content:check`.
 
 ## After merging
 
-Railway deploys `main` automatically: the website and `/api/v1` show the new content within minutes. The iPhone app downloads the new version on its next launch (`/api/v1/version` changes), and the next App Store build bundles it (`npm run build:native`).
+A push to `main` deploys by itself after the checks (`.github/workflows/deploy.yml`): the website and `/api/v1` show the new content within minutes. The iPhone app downloads the new version on its next launch (`/api/v1/version` changes), and the next App Store build bundles it (`npm run build:native`).

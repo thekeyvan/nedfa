@@ -7,8 +7,8 @@ Nedfa teaches Dutch (A2–B1) to Persian speakers. One repository holds everythi
 - `src/`: the practice web app at `/leren` (React 19, renders in the browser) and the shared domain logic in `src/core/`.
 - `ios-native/`: the native SwiftUI iPhone app. `npm run build:native` exports `content.json` from `content/` and generates the Xcode project.
 - `android/`: the native Android app (Kotlin + Jetpack Compose), a port of `ios-native/` with the same rules and content file. `npm run build:android` builds the signed bundle for Google Play; see [android/README.md](android/README.md).
-- `server.mjs`: the production server on Railway, which deploys `main` automatically. `server/` holds accounts (Sign in with Apple and Google, one account for both) and progress sync on Railway Postgres; see [docs/ACCOUNT-SETUP.md](docs/ACCOUNT-SETUP.md).
-- Analytics: anonymous Umami on Railway, collected through `https://nedfa.nl/stats` (`server/stats.mjs`); see [docs/ANALYTICS.md](docs/ANALYTICS.md). Never send anything the learner typed or an account id.
+- `server.mjs`: the production server. It runs on our own server (not Railway) as the image of `deploy/Dockerfile`; a push to `main` that touches what goes into that image deploys it, after the checks (`.github/workflows/deploy.yml`; `.github/deploy/changed.sh` says what counts, keep it in step with `deploy/Dockerfile.dockerignore`). The server's setup is in a private repository. This repository is public: never write the server's addresses, users or paths here. Railway still deploys `main` to the old copy until it is removed about 6 January 2027. `server/` holds accounts (Sign in with Apple and Google, one account for both) and progress sync on Postgres; see [docs/ACCOUNT-SETUP.md](docs/ACCOUNT-SETUP.md).
+- Analytics: anonymous Umami that we host (on Railway until 2027 begins, UTC; then on our own server), collected through `https://nedfa.nl/stats` (`server/stats.mjs`); see [docs/ANALYTICS.md](docs/ANALYTICS.md). Never send anything the learner typed or an account id.
 
 ## Content rules
 

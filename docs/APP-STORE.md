@@ -68,8 +68,8 @@ No login is needed. On the first screen tap "Eerst proberen zonder account". On 
 
 4. EXTERNAL SERVICES
 - Sign in with Apple and Google Sign-In (optional login only).
-- Our own server at nedfa.nl, hosted on Railway (EU, Netherlands): stores account, learning progress and feedback in a PostgreSQL database.
-- Umami, self-hosted on the same Railway project: anonymous, cookieless usage statistics (no account id, can be switched off in Settings).
+- Our own server at nedfa.nl, at netcup in Germany (EU): stores account, learning progress and feedback in a PostgreSQL database.
+- Umami, self-hosted on the same server: anonymous, cookieless usage statistics (no account id, can be switched off in Settings).
 No AI services, payment processors or third-party data providers. The Dutch audio is bundled in the app.
 
 5. REGIONS
@@ -107,4 +107,4 @@ Published in App Store Connect on 2026-11-15. Privacy policy URL: https://nedfa.
   `nedfa.nl` and the return URL `https://nedfa.nl/leren`. The token goes to `/api/auth/apple`,
   so no OAuth secret key is needed and nothing expires every 6 months.
   Apple gives all apps and Services IDs of one team the same user id, so the app and the website see the same Apple account.
-- `PUBLIC_APPLE_WEB_SIGNIN=0` on Railway hides the Apple button on the website.
+- `PUBLIC_APPLE_WEB_SIGNIN=0` in the server's settings hides the Apple button on the website.
