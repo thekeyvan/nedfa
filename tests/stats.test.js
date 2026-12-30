@@ -12,7 +12,7 @@ test('forwards the tracker and events to Umami, and never breaks the site when U
     let body = '';
     req.on('data', (chunk) => { body += chunk; });
     req.on('end', () => {
-      seen.push({method: req.method, url: req.url, body, agent: req.headers['user-agent'], forwarded: req.headers['x-forwarded-for'], cookie: req.headers.cookie});
+      seen.push({method: req.method, url: req.url, body, agent: req.headers['user-agent'], cookie: req.headers.cookie});
       res.setHeader('content-type', req.url === '/script.js' ? 'application/javascript' : 'application/json');
       res.end(req.url === '/script.js' ? '/*umami*/' : '{"cache":"token"}');
     });
@@ -25,7 +25,7 @@ test('forwards the tracker and events to Umami, and never breaks the site when U
   const site = createServer(app);
   const base = `http://127.0.0.1:${await listen(site)}/stats`;
 
-  const event = JSON.stringify({type: 'event', payload: {website: 'x', url: '/leren/oefenen'}});
+  const event = JSON.stringify({type: 'event', payload: {website: 'x', url: '/leren/oefenen', ip: '198.51.100.1'}});
   const sent = await fetch(`${base}/api/send`, {method: 'POST', body: event, headers: {'content-type': 'application/json', 'user-agent': 'Test/1', cookie: 'nedfa_session=secret', 'x-forwarded-for': '203.0.113.9'}});
   assert.equal(sent.status, 200);
   assert.deepEqual(await sent.json(), {cache: 'token'});
@@ -33,11 +33,13 @@ test('forwards the tracker and events to Umami, and never breaks the site when U
   assert.equal(await script.text(), '/*umami*/');
 
   assert.equal(seen[0].url, '/api/send');
-  assert.equal(seen[0].body, event);
+  assert.deepEqual(JSON.parse(seen[0].body), {type: 'event', payload: {website: 'x', url: '/leren/oefenen', ip: '203.0.113.9'}}, "the visitor's own address, not one the client made up");
   assert.equal(seen[0].agent, 'Test/1');
-  assert.equal(seen[0].forwarded, '203.0.113.9');
   assert.equal(seen[0].cookie, undefined, 'the session cookie never reaches Umami');
   assert.equal(seen[1].url, '/script.js');
+
+  await fetch(`${base}/api/send`, {method: 'POST', body: 'not json', headers: {'content-type': 'application/json'}});
+  assert.equal(seen[2].body, 'not json');
 
   await new Promise((resolve) => umami.close(resolve));
   const down = await fetch(`${base}/api/send`, {method: 'POST', body: event, headers: {'content-type': 'application/json'}});
