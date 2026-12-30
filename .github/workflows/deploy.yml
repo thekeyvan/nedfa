@@ -1,0 +1,185 @@
+# Puts main live on our own server. A push builds and deploys only when it touches what the image is made from
+# (.github/deploy/changed.sh), after the checks; a manual start deploys again even when nothing changed.
+#
+# This repository is public. The secrets live in the environment `production`, which only main may use:
+#   SSH_KEY, SSH_KNOWN_HOSTS, CF_ACCESS_CLIENT_ID, CF_ACCESS_CLIENT_SECRET
+# Keep the triggers to push and workflow_dispatch: a pull request must never run with them.
+name: Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+# One run at a time, and none is stopped halfway. Of the runs waiting, GitHub keeps the newest.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+jobs:
+  checks:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/checks.yml
+    permissions:
+      contents: read
+
+  pick:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      deployments: read
+    outputs:
+      changed: ${{ steps.pick.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            LIVE=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=live&task=nedfa-web&per_page=1" --jq '.[0].sha // ""')
+            export LIVE
+            changed=$(.github/deploy/changed.sh)
+            echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          fi
+
+  image:
+    needs: [checks, pick]
+    if: needs.pick.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: deploy/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/thekeyvan/nedfa-web:${{ github.sha }}
+          labels: |
+            service=nedfa-web
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha,scope=nedfa-web
+          cache-to: type=gha,scope=nedfa-web,mode=max
+
+  # Runs no code of this repository: it holds the keys.
+  deploy:
+    needs: [image]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: production
+    permissions:
+      contents: read # where main is now
+      packages: read # the server pulls with this job's token
+      deployments: write # the record of what is live
+    steps:
+      - name: Install cloudflared
+        run: |
+          curl -fsSLo cloudflared.deb https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-linux-amd64.deb
+          echo "a260a36f2ca67f64f71c8cdfda0e1c7a5c8bc32c6da0bb186f4a3e4481a11ac9  cloudflared.deb" | sha256sum -c
+          sudo dpkg -i cloudflared.deb
+      - name: Deploy
+        env:
+          EVENT: ${{ github.event_name }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          TUNNEL_SERVICE_TOKEN_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          TUNNEL_SERVICE_TOKEN_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          say() { echo "$1"; echo "- $1" >> "$GITHUB_STEP_SUMMARY"; }
+          for name in SSH_KEY SSH_KNOWN_HOSTS TUNNEL_SERVICE_TOKEN_ID TUNNEL_SERVICE_TOKEN_SECRET; do
+            if [ -z "${!name}" ]; then
+              say "Nothing went live: the deploy keys are not set in the environment 'production'."
+              exit 1
+            fi
+          done
+          echo "### What went live" >> "$GITHUB_STEP_SUMMARY"
+          live=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=live&task=nedfa-web&per_page=1" --jq '.[0].sha // ""') ||
+            { say "Nothing went live: GitHub did not say which version is live."; exit 1; }
+          if [ "$live" = "$GITHUB_SHA" ] && [ "$EVENT" = push ]; then
+            say "This version is already live."
+            exit 0
+          fi
+          # A run of an older commit (re-run, or overtaken) must not put it over a newer one.
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha) || exit 1
+          if [ -n "$live" ] && [ "$GITHUB_SHA" != "$head" ]; then
+            order=$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$live" --jq .status) || order=unknown
+            if [ "$order" != behind ] && [ "$order" != identical ]; then
+              say "Skipped: this run is older than the version that is live."
+              exit 0
+            fi
+          fi
+
+          install -m 700 -d ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/key)
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          code=0
+          # What the server or ssh print is not shown: this log is public.
+          printf '%s' "$GH_TOKEN" | ssh -i ~/.ssh/key -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=60 \
+            -o ServerAliveInterval=30 -o ProxyCommand='cloudflared access ssh --hostname %h' \
+            "deploy@${SSH_KNOWN_HOSTS%% *}" "deploy nedfa-web $GITHUB_SHA" > /dev/null 2>&1 || code=$?
+          case $code in
+            0) ;;
+            1) say "NOT live: the server could not deploy it and the old version keeps running. The reason is in the server's deploy log."; exit 1 ;;
+            2) say "NOT live: the server refused the command."; exit 1 ;;
+            255) say "NOT live, or unknown if the connection broke halfway: the server could not be reached. Check the Cloudflare token and the SSH key."; exit 1 ;;
+            *) say "NOT live (ssh ended with code $code)."; exit 1 ;;
+          esac
+
+          record() {
+            local id
+            id=$(jq -n --arg ref "$GITHUB_SHA" '{ref: $ref, task: "nedfa-web", environment: "live", auto_merge: false, required_contexts: []}' |
+              gh api "repos/$GITHUB_REPOSITORY/deployments" --input - --jq .id) &&
+              gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" -f state=success -F auto_inactive=false --silent
+          }
+          record || say "Deployed, but GitHub did not record it, so a later run deploys it again."
+          if curl -fsS -o /dev/null --max-time 20 --retry 5 --retry-delay 5 --retry-all-errors https://nedfa.nl/health 2> /dev/null; then
+            say "Live, and https://nedfa.nl/health answers."
+          else
+            say "Deployed, but https://nedfa.nl/health does not answer. Look now."
+            exit 1
+          fi
+
+  # Says in the summary why nothing was deployed; the deploy job says what was.
+  report:
+    needs: [checks, pick, image, deploy]
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          CHANGED: ${{ needs.pick.outputs.changed }}
+          CHECKS: ${{ needs.checks.result }}
+          PICK: ${{ needs.pick.result }}
+          IMAGE: ${{ needs.image.result }}
+          DEPLOY: ${{ needs.deploy.result }}
+        run: |
+          if [ "$CHECKS" != success ]; then why="Nothing went live: the checks did not pass."
+          elif [ "$PICK" != success ]; then why="Nothing went live: the run could not work out what changed."
+          elif [ "$CHANGED" != true ]; then why="Nothing to deploy: the site did not change since what is live."
+          elif [ "$IMAGE" != success ]; then why="Nothing went live: the image could not be built."
+          elif [ "$DEPLOY" != success ]; then why="Not live: see the deploy job."
+          else exit 0
+          fi
+          echo "$why" >> "$GITHUB_STEP_SUMMARY"
